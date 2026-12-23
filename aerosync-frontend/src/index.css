@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  body {
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #090b0e;
+    color: #e6edf3;
+  }
+
+  .font-mono-tech {
+    font-family: "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tactical-marker-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.leaflet-container {
+  background: #090b0e !important;
+  font-family: "IBM Plex Sans", sans-serif !important;
+}
+
+.leaflet-tooltip.tactical-tooltip {
+  background-color: rgba(15, 19, 24, 0.94);
+  border: 1px solid #263040;
+  border-radius: 2px;
+  color: #e6edf3;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+.leaflet-tooltip.tactical-tooltip::before {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0b0e13;
+}
+::-webkit-scrollbar-thumb {
+  background: #242d3c;
+  border-radius: 1px;
+}
+@keyframes userPing {
+  0% { transform: scale(0.55); opacity: 1; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
