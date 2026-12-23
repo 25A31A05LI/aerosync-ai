@@ -16,6 +16,13 @@ import type {
   UserLocation,
 } from "./types";
 
+// Production: https://aerosync-ai-x1e8.onrender.com (from .env.production)
+// Local dev: "" (empty -> uses Vite proxy to 127.0.0.1:8000)
+const API_BASE: string = (
+  ((import.meta as unknown as { env?: Record<string, string | undefined> }).env
+    ?.VITE_API_BASE_URL) || ""
+).replace(/\/+$/, "");
+
 export function App() {
   const [activePage, setActivePage] = useState<ActivePage>("HOME");
   const [snapshot, setSnapshot] = useState<SimulationSnapshot | null>(null);
@@ -79,7 +86,7 @@ export function App() {
         let area = "";
         let display_name = "";
         try {
-          const res = await fetch("/api/setup/reverse-geocode", {
+          const res = await fetch(`${API_BASE}/api/setup/reverse-geocode`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -146,7 +153,7 @@ export function App() {
 
   const fetchNetwork = useCallback(async () => {
     try {
-      const res = await fetch("/api/network");
+      const res = await fetch(`${API_BASE}/api/network`);
       if (!res.ok) throw new Error("Backend unreachable");
       const data: SimulationSnapshot = await res.json();
       setSnapshot(data);
@@ -174,7 +181,7 @@ export function App() {
       if (tickInFlight.current) return;
       tickInFlight.current = true;
       try {
-        const res = await fetch("/api/sim/tick");
+        const res = await fetch(`${API_BASE}/api/sim/tick`);
         if (res.ok) {
           setSnapshot(await res.json());
           setOnline(true);
@@ -197,7 +204,7 @@ export function App() {
   }): Promise<boolean> => {
     setBusyState(true);
     try {
-      const res = await fetch("/api/setup/hub-location", {
+      const res = await fetch(`${API_BASE}/api/setup/hub-location`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -232,7 +239,7 @@ export function App() {
   const handleSaveSpecs = async () => {
     setBusyState(true);
     try {
-      const res = await fetch("/api/setup/specs", {
+      const res = await fetch(`${API_BASE}/api/setup/specs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(specs),
@@ -255,7 +262,7 @@ export function App() {
   const handleLoadCity = async (cityName: string, areaName: string) => {
     setBusyState(true);
     try {
-      const res = await fetch("/api/setup/city", {
+      const res = await fetch(`${API_BASE}/api/setup/city`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ city_name: cityName, area_name: areaName }),
@@ -280,7 +287,7 @@ export function App() {
   const handleStartTrip = async () => {
     setBusyState(true);
     try {
-      const res = await fetch("/api/mission/start", {
+      const res = await fetch(`${API_BASE}/api/mission/start`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -298,13 +305,13 @@ export function App() {
           const j = await res.json();
           detail = j.detail || detail;
         } catch {
-          // keep default
+          // keep default message
         }
         setStartError(detail);
       }
     } catch {
       setOnline(false);
-      setStartError("Cannot reach backend. Is FastAPI running on port 8000?");
+      setStartError("Cannot reach backend. Please check the backend service is running.");
     } finally {
       setBusyState(false);
     }
@@ -312,7 +319,7 @@ export function App() {
 
   const handleControl = async (action: "PLAY" | "PAUSE" | "RESET", speed?: number) => {
     try {
-      const res = await fetch("/api/sim/control", {
+      const res = await fetch(`${API_BASE}/api/sim/control`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action, speed_multiplier: speed }),
@@ -325,7 +332,7 @@ export function App() {
 
   const handlePlanMode = async (mode: PlanMode) => {
     try {
-      const res = await fetch("/api/plan/generate", {
+      const res = await fetch(`${API_BASE}/api/plan/generate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mode }),
@@ -338,7 +345,7 @@ export function App() {
 
   const handleInjectTraffic = async (roadId: string, level: TrafficLevel) => {
     try {
-      const res = await fetch("/api/traffic/inject", {
+      const res = await fetch(`${API_BASE}/api/traffic/inject`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ road_id: roadId, traffic_level: level }),
